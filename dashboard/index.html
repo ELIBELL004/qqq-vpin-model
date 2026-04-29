@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQQ VPIN Model</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: #f5f1eb;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    /* ── Header ───────────────────────────────────────────────────────────── */
+    header {
+      background: #121212;
+      color: #fff;
+      padding: 18px 40px 16px;
+      border-bottom: 3px solid #cc0000;
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+    }
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    header .meta {
+      font-family: Arial, sans-serif;
+      font-size: 0.72rem;
+      color: #888;
+      flex: 1;
+    }
+    header .refresh-btn {
+      font-family: Arial, sans-serif;
+      font-size: 0.7rem;
+      background: none;
+      border: 1px solid #444;
+      color: #aaa;
+      padding: 4px 10px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    header .refresh-btn:hover { border-color: #888; color: #fff; }
+
+    /* ── Divider ──────────────────────────────────────────────────────────── */
+    .rule { border: none; border-top: 1px solid #ccc; margin: 0 40px; }
+
+    /* ── Layout ───────────────────────────────────────────────────────────── */
+    .container { max-width: 1120px; margin: 36px auto; padding: 0 32px; }
+
+    .section-label {
+      font-family: Arial, sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #666;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+    }
+
+    /* ── Metric cards ─────────────────────────────────────────────────────── */
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 900px) { .grid-6 { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 560px) { .grid-6 { grid-template-columns: repeat(2, 1fr); } }
+
+    .card {
+      background: #fff;
+      border: 1px solid #d8d4cc;
+      border-top: 3px solid #121212;
+      padding: 16px 14px 14px;
+    }
+    .card .label {
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    .card .value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #1a1a1a;
+    }
+    .card .sub {
+      font-family: Arial, sans-serif;
+      font-size: 0.68rem;
+      color: #999;
+      margin-top: 5px;
+    }
+
+    /* Signal accents */
+    .buy   { color: #006622; }
+    .sell  { color: #cc0000; }
+    .flat  { color: #888; }
+    .stable   { color: #006622; }
+    .unstable { color: #cc0000; }
+
+    /* VPIN bar */
+    .vpin-bar-wrap {
+      margin-top: 8px;
+      height: 4px;
+      background: #eee;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .vpin-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      background: #cc0000;
+    }
+
+    /* ── Mixture row ─────────────────────────────────────────────────────── */
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 640px) { .grid-5 { grid-template-columns: repeat(3, 1fr); } }
+
+    .small-card {
+      background: #fff;
+      border: 1px solid #e0dbd3;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .small-card .label {
+      font-family: Arial, sans-serif;
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #aaa;
+    }
+    .small-card .value {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* ── Account row ─────────────────────────────────────────────────────── */
+    .account-row {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .acct-pill {
+      background: #fff;
+      border: 1px solid #d8d4cc;
+      padding: 8px 16px;
+      font-family: Arial, sans-serif;
+      font-size: 0.75rem;
+    }
+    .acct-pill span { font-weight: 700; color: #1a1a1a; }
+
+    /* ── Footer ──────────────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 0.62rem;
+      color: #bbb;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>QQQ VPIN Signal</h1>
+  <div class="meta" id="subtitle">Connecting…</div>
+  <button class="refresh-btn" onclick="update()">↺ Refresh</button>
+</header>
+<hr class="rule" />
+
+<div class="container">
+
+  <div class="section-label">Core Signals</div>
+  <div class="grid-6">
+    <div class="card">
+      <div class="label">VPIN</div>
+      <div class="value" id="vpin">—</div>
+      <div class="vpin-bar-wrap"><div class="vpin-bar-fill" id="vpin-bar" style="width:0%"></div></div>
+      <div class="sub">Order flow toxicity</div>
+    </div>
+    <div class="card">
+      <div class="label">PSR</div>
+      <div class="value" id="psr">—</div>
+      <div class="sub">Prob. Sharpe Ratio</div>
+    </div>
+    <div class="card">
+      <div class="label">Kelly</div>
+      <div class="value" id="kelly">—</div>
+      <div class="sub">Fractional sizing</div>
+    </div>
+    <div class="card">
+      <div class="label">Eigenvalue</div>
+      <div class="value" id="eig">—</div>
+      <div class="sub">VAR(1) max |λ|</div>
+    </div>
+    <div class="card">
+      <div class="label">Signal</div>
+      <div class="value" id="signal">—</div>
+      <div class="sub">Net position target</div>
+    </div>
+    <div class="card">
+      <div class="label">Regime</div>
+      <div class="value" id="regime">—</div>
+      <div class="sub">VAR stability</div>
+    </div>
+  </div>
+
+  <div class="section-label">Gaussian Mixture — EF3M</div>
+  <div class="grid-5">
+    <div class="small-card">
+      <div class="label">p (weight)</div>
+      <div class="value" id="m-p">—</div>
+    </div>
+    <div class="small-card">
+      <div class="label">μ₁</div>
+      <div class="value" id="m-mu1">—</div>
+    </div>
+    <div class="small-card">
+      <div class="label">μ₂</div>
+      <div class="value" id="m-mu2">—</div>
+    </div>
+    <div class="small-card">
+      <div class="label">σ₁</div>
+      <div class="value" id="m-s1">—</div>
+    </div>
+    <div class="small-card">
+      <div class="label">σ₂</div>
+      <div class="value" id="m-s2">—</div>
+    </div>
+  </div>
+
+  <div id="account-section" style="display:none">
+    <div class="section-label">Account</div>
+    <div class="account-row">
+      <div class="acct-pill">Equity <span id="acct-equity">—</span></div>
+      <div class="acct-pill">Buying Power <span id="acct-bp">—</span></div>
+      <div class="acct-pill">Cash <span id="acct-cash">—</span></div>
+      <div class="acct-pill">Position Qty <span id="pos-qty">—</span></div>
+      <div class="acct-pill">Unrealised P&amp;L <span id="pos-pl">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<footer id="ts">Last updated: —</footer>
+
+<script>
+  const fmt = (v, d=4) => v != null ? (+v).toFixed(d) : '—';
+  const money = v => v != null ? '$' + (+v).toLocaleString('en-US', {minimumFractionDigits:2}) : '—';
+
+  async function update() {
+    try {
+      const r = await fetch('state.json?t=' + Date.now());
+      if (!r.ok) { document.getElementById('subtitle').textContent = 'Waiting for first run…'; return; }
+      const d = await r.json();
+
+      document.getElementById('subtitle').textContent =
+        (d.symbol || 'QQQ') + ' — Live VPIN · Regime · Kelly';
+
+      // VPIN
+      const vpin = d.vpin ?? 0;
+      document.getElementById('vpin').textContent = fmt(vpin);
+      document.getElementById('vpin-bar').style.width = Math.round(vpin * 100) + '%';
+      document.getElementById('vpin-bar').style.background =
+        vpin > 0.5 ? '#cc0000' : '#006622';
+
+      document.getElementById('psr').textContent = fmt(d.psr);
+      document.getElementById('kelly').textContent = fmt(d.kelly);
+      document.getElementById('eig').textContent = fmt(d.eigenvalue);
+
+      const sig = d.signal ?? 0;
+      const sigEl = document.getElementById('signal');
+      sigEl.textContent = fmt(sig);
+      sigEl.className = 'value ' + (sig > 0.005 ? 'buy' : sig < -0.005 ? 'sell' : 'flat');
+
+      const regEl = document.getElementById('regime');
+      regEl.textContent = d.stable_regime == null ? '—' : (d.stable_regime ? 'STABLE' : 'UNSTABLE');
+      regEl.className = 'value ' + (d.stable_regime ? 'stable' : 'unstable');
+
+      if (d.mixture) {
+        document.getElementById('m-p').textContent   = fmt(d.mixture.p, 4);
+        document.getElementById('m-mu1').textContent = fmt(d.mixture.mu1, 5);
+        document.getElementById('m-mu2').textContent = fmt(d.mixture.mu2, 5);
+        document.getElementById('m-s1').textContent  = fmt(d.mixture.sigma1, 5);
+        document.getElementById('m-s2').textContent  = fmt(d.mixture.sigma2, 5);
+      }
+
+      if (d.account) {
+        document.getElementById('account-section').style.display = '';
+        document.getElementById('acct-equity').textContent = money(d.account.equity);
+        document.getElementById('acct-bp').textContent     = money(d.account.buying_power);
+        document.getElementById('acct-cash').textContent   = money(d.account.cash);
+      }
+      if (d.position) {
+        document.getElementById('pos-qty').textContent = fmt(d.position.qty, 0);
+        const pl = d.position.unrealized_pl;
+        const plEl = document.getElementById('pos-pl');
+        plEl.textContent = money(pl);
+        plEl.className = pl >= 0 ? 'buy' : 'sell';
+      }
+
+      document.getElementById('ts').textContent =
+        'Last updated: ' + (d.timestamp ? new Date(d.timestamp).toLocaleString() : '—')
+        + ' · auto-refresh every 60 s';
+
+    } catch(e) {
+      document.getElementById('subtitle').textContent = 'Error: ' + e.message;
+    }
+  }
+
+  update();
+  setInterval(update, 60_000);
+</script>
+</body>
+</html>
